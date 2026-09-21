@@ -46,6 +46,7 @@ class DirectSolver:
         self.sampling_params_locked = model_config.get("sampling_params_locked", False)
         self.max_tokens = model_config.get("max_tokens")
         self.request_timeout = model_config.get("request_timeout")
+        self.allow_choice_label_fallback = model_config.get("allow_choice_label_fallback", False)
         self.prompt_template = SYSTEM_PROMPT + "\n\n" + USER_PROMPT_TEMPLATE
 
     def solve(self, problem: str) -> Dict[str, Any]:
@@ -104,7 +105,7 @@ class DirectSolver:
             return None
         idx = text.rfind("\\boxed{")
         if idx == -1:
-            return None
+            return self._extract_choice_label(text) if self.allow_choice_label_fallback else None
 
         idx += len("\\boxed")
         if idx >= len(text) or text[idx] != "{":
@@ -123,4 +124,15 @@ class DirectSolver:
             content += char
 
         fallback = re.search(r"\\boxed\{([^{}]+)\}", text)
-        return fallback.group(1).strip() if fallback else None
+        if fallback:
+            return fallback.group(1).strip()
+        return self._extract_choice_label(text) if self.allow_choice_label_fallback else None
+
+    @staticmethod
+    def _extract_choice_label(text: str) -> str | None:
+        """Accept only an explicit final Korean/English answer label as a format fallback."""
+        match = re.search(r"(?:정답|답|answer)\s*(?:은|는|:)?\s*([①②③④⑤]|[1-5])\s*[.!。]?$", text.strip(), re.IGNORECASE)
+        if not match:
+            return None
+        answer = match.group(1)
+        return "①②③④⑤"[int(answer) - 1] if answer in "12345" else answer

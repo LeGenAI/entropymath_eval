@@ -1,0 +1,20 @@
+{
+  "model": "motif/motif-3",
+  "provider": "infron",
+  "base_url": "https://llm.onerouter.pro/v1",
+  "api_key_env": "INFRON_API_KEY",
+  "enable_thinking": null,
+  "preserve_thinking": true,
+  "reasoning_effort": null,
+  "temperature": null,
+  "top_p": null,
+  "total_output_tokens": 131072,
+  "request_timeout": 1800,
+  "run_timeout": 1800,
+  "max_calls": 6,
+  "tool_timeout": 20,
+  "require_tool": true,
+  "tool_choice_policy": "required_until_success",
+  "final_answer_turn": true,
+  "final_answer_tool_policy": "omit_tools"
+}
